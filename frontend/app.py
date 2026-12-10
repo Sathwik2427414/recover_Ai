@@ -533,7 +533,6 @@ if st.session_state.auth == "customer":
         created = c.get("created_at", "")
         # Show date + status instead of raw UUID
         try:
-            from datetime import datetime
             dt = datetime.fromisoformat(created.replace("Z", "+00:00"))
             date_str = dt.strftime("%b %d, %I:%M %p")
         except Exception:
@@ -544,10 +543,11 @@ if st.session_state.auth == "customer":
     c1, c2 = st.columns([3, 1])
     with c1:
         if conv_options:
-            # Default to the current conversation if still valid, else first
+            # Ensure current conversation is valid
             current = st.session_state.conversation_id
             if current not in conv_options:
                 current = list(conv_options.keys())[0]
+                st.session_state.conversation_id = current
             idx = list(conv_options.keys()).index(current)
             selected = st.selectbox(
                 "Open conversation",
@@ -568,6 +568,8 @@ if st.session_state.auth == "customer":
             st.session_state.conversation_id = new_conv["id"]
             st.session_state.messages = []
             st.session_state.conversations = list_conversations()
+            if "conv_select" in st.session_state:
+                del st.session_state["conv_select"]
             st.rerun()
 
     conv_id = st.session_state.conversation_id
@@ -582,6 +584,9 @@ if st.session_state.auth == "customer":
             unsafe_allow_html=True,
         )
         st.stop()
+
+    # Always load messages for the current conversation
+    st.session_state.messages = fetch_messages(conv_id)
 
     # Render chat history
     st.markdown('<div class="chat-container">', unsafe_allow_html=True)
