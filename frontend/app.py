@@ -430,26 +430,7 @@ with st.sidebar:
         st.caption(f"{st.session_state.auth} • {ident.get('role','')}")
         st.write("---")
 
-        if st.session_state.auth == "customer":
-            st.markdown("#### Conversations")
-            convs = st.session_state.conversations
-            if not convs:
-                st.info("No conversations yet.")
-            else:
-                for c in convs:
-                    label = f"{c['id'][:8]} · {c.get('status','open')}"
-                    if st.button(label, key=f"conv_{c['id']}", use_container_width=True):
-                        st.session_state.conversation_id = c["id"]
-                        st.session_state.messages = fetch_messages(c["id"])
-                        st.rerun()
-            if st.button("+ New conversation", use_container_width=True, type="primary"):
-                new_conv = create_conversation()
-                st.session_state.conversation_id = new_conv["id"]
-                st.session_state.messages = []
-                st.session_state.conversations = list_conversations()
-                st.rerun()
-
-        elif st.session_state.auth == "staff":
+        if st.session_state.auth == "staff":
             st.markdown("#### Escalation Queue")
             esc_status = st.selectbox("Status", ["queued", "claimed", "all", "resolved"], key="sidebar_esc_status")
             if st.button("Refresh", key="refresh_esc"):
@@ -523,25 +504,33 @@ st.divider()
 if st.session_state.auth == "customer":
     st.markdown("#### Conversations")
 
-    # Refresh conversation list
-    fresh_convs = list_conversations()
-    st.session_state.conversations = fresh_convs
+    if st.button("+ New Chat", key="btn_new_chat", type="primary"):
+        new_conv = create_conversation()
+        st.session_state.conversation_id = new_conv["id"]
+        st.session_state.messages = []
 
-    # New chat button (top right)
-    nb1, nb2 = st.columns([6, 1])
-    with nb2:
-        if st.button("+ New Chat", key="new_conv", type="primary", use_container_width=True):
-            new_conv = create_conversation()
-            st.session_state.conversation_id = new_conv["id"]
-            st.session_state.messages = []
-            st.session_state.conversations = list_conversations()
-            st.rerun()
+    st.divider()
 
-    st.write("")
+    # Load conversations and dedupe by id
+    seen = set()
+    convs = []
+    for c in list_conversations():
+        if c["id"] not in seen:
+            seen.add(c["id"])
+            convs.append(c)
 
-    # Conversation list as buttons (more reliable than selectbox)
-    conv_options = {}
-    for c in fresh_convs:
+    if not convs:
+        st.info("No conversations yet. Click '+ New Chat' to start.")
+        st.stop()
+
+    # Make sure the selected conversation still exists
+    ids = [c["id"] for c in convs]
+    if st.session_state.conversation_id not in ids:
+        st.session_state.conversation_id = ids[0]
+
+    # Conversation switch buttons — integer keys can never collide
+    cols = st.columns(3)
+    for i, c in enumerate(convs):
         cid = c["id"]
         created = c.get("created_at", "")
         try:
@@ -550,55 +539,20 @@ if st.session_state.auth == "customer":
         except Exception:
             date_str = created[:16] if created else "Unknown"
         label = f"{date_str} · {c.get('status','open')}"
-        conv_options[cid] = label
-
-    if conv_options:
-        # Deduplicate by conversation ID (keep first occurrence)
-        seen = set()
-        unique_convs = []
-        for cid, label in conv_options.items():
-            if cid not in seen:
-                seen.add(cid)
-                unique_convs.append((cid, label))
-        conv_options = dict(unique_convs)
-
-        # Ensure current conversation is valid
-        current = st.session_state.conversation_id
-        if current not in conv_options:
-            current = list(conv_options.keys())[0]
-            st.session_state.conversation_id = current
-
-        # Show conversation buttons in a grid
-        cols = st.columns(3)
-        for i, (cid, label) in enumerate(conv_options.items()):
-            with cols[i % 3]:
-                is_active = (cid == st.session_state.conversation_id)
-                btn_type = "primary" if is_active else "secondary"
-                safe_key = f"conv_{cid.replace('-', '_')}"
-                if st.button(label, key=safe_key, use_container_width=True, type=btn_type):
-                    if cid != st.session_state.conversation_id:
-                        st.session_state.conversation_id = cid
-                        st.session_state.messages = fetch_messages(cid)
-                        st.rerun()
-    else:
-        st.info("No conversations yet. Click '+ New Chat' to start.")
+        is_active = (cid == st.session_state.conversation_id)
+        with cols[i % 3]:
+            if st.button(
+                ("● " if is_active else "") + label,
+                key=f"conv_btn_{i}",
+                use_container_width=True,
+                type="primary" if is_active else "secondary",
+            ):
+                st.session_state.conversation_id = cid
+                st.session_state.messages = []
 
     st.divider()
 
     conv_id = st.session_state.conversation_id
-    if not conv_id:
-        st.markdown(
-            """
-            <div class="empty-state">
-                <div class="icon">💬</div>
-                <div>Click '+ New Chat' to start a conversation.</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        st.stop()
-
-    # Always load messages for the current conversation
     st.session_state.messages = fetch_messages(conv_id)
 
     # Render chat history
@@ -613,23 +567,16 @@ if st.session_state.auth == "customer":
         )
     st.markdown('</div>', unsafe_allow_html=True)
 
-    # Chat input (no blocking poll — user refreshes to see reply)
+    # Chat input
     user_input = st.chat_input("Type a message…", key="chat_input")
     if user_input:
-        st.session_state.messages.append({
-            "role": "customer",
-            "content": user_input,
-            "created_at": time.strftime("%H:%M"),
-        })
         try:
             send_message(conv_id, user_input)
-            # Fetch once after short delay for assistant reply
             time.sleep(2)
             st.session_state.messages = fetch_messages(conv_id)
             st.rerun()
         except Exception as exc:
             st.error(str(exc))
-            st.session_state.messages.pop()
 
 # ---------------------------------------------------------------------------
 # Staff console view
