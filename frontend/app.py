@@ -527,11 +527,23 @@ if st.session_state.auth == "customer":
     fresh_convs = list_conversations()
     st.session_state.conversations = fresh_convs
 
+    # New chat button (top right)
+    nb1, nb2 = st.columns([6, 1])
+    with nb2:
+        if st.button("+ New Chat", key="new_conv", type="primary", use_container_width=True):
+            new_conv = create_conversation()
+            st.session_state.conversation_id = new_conv["id"]
+            st.session_state.messages = []
+            st.session_state.conversations = list_conversations()
+            st.rerun()
+
+    st.write("")
+
+    # Conversation list as buttons (more reliable than selectbox)
     conv_options = {}
     for c in fresh_convs:
         cid = c["id"]
         created = c.get("created_at", "")
-        # Show date + status instead of raw UUID
         try:
             dt = datetime.fromisoformat(created.replace("Z", "+00:00"))
             date_str = dt.strftime("%b %d, %I:%M %p")
@@ -540,37 +552,28 @@ if st.session_state.auth == "customer":
         label = f"{date_str} · {c.get('status','open')}"
         conv_options[cid] = label
 
-    c1, c2 = st.columns([3, 1])
-    with c1:
-        if conv_options:
-            # Ensure current conversation is valid
-            current = st.session_state.conversation_id
-            if current not in conv_options:
-                current = list(conv_options.keys())[0]
-                st.session_state.conversation_id = current
-            idx = list(conv_options.keys()).index(current)
-            selected = st.selectbox(
-                "Open conversation",
-                options=list(conv_options.keys()),
-                format_func=lambda k: conv_options[k],
-                index=idx,
-                key="conv_select",
-            )
-            if selected != st.session_state.conversation_id:
-                st.session_state.conversation_id = selected
-                st.session_state.messages = fetch_messages(selected)
-        else:
-            st.info("No conversations yet. Create one to start chatting.")
-            selected = None
-    with c2:
-        if st.button("+ New Chat", key="new_conv", type="primary", use_container_width=True):
-            new_conv = create_conversation()
-            st.session_state.conversation_id = new_conv["id"]
-            st.session_state.messages = []
-            st.session_state.conversations = list_conversations()
-            if "conv_select" in st.session_state:
-                del st.session_state["conv_select"]
-            st.rerun()
+    if conv_options:
+        # Ensure current conversation is valid
+        current = st.session_state.conversation_id
+        if current not in conv_options:
+            current = list(conv_options.keys())[0]
+            st.session_state.conversation_id = current
+
+        # Show conversation buttons in a grid
+        cols = st.columns(3)
+        for i, (cid, label) in enumerate(conv_options.items()):
+            with cols[i % 3]:
+                is_active = (cid == st.session_state.conversation_id)
+                btn_type = "primary" if is_active else "secondary"
+                if st.button(label, key=f"conv_{cid}", use_container_width=True, type=btn_type):
+                    if cid != st.session_state.conversation_id:
+                        st.session_state.conversation_id = cid
+                        st.session_state.messages = fetch_messages(cid)
+                        st.rerun()
+    else:
+        st.info("No conversations yet. Click '+ New Chat' to start.")
+
+    st.divider()
 
     conv_id = st.session_state.conversation_id
     if not conv_id:
@@ -578,7 +581,7 @@ if st.session_state.auth == "customer":
             """
             <div class="empty-state">
                 <div class="icon">💬</div>
-                <div>Create or open a conversation to start chatting.</div>
+                <div>Click '+ New Chat' to start a conversation.</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -600,10 +603,9 @@ if st.session_state.auth == "customer":
         )
     st.markdown('</div>', unsafe_allow_html=True)
 
-    # Chat input
+    # Chat input (no blocking poll — user refreshes to see reply)
     user_input = st.chat_input("Type a message…", key="chat_input")
     if user_input:
-        # Show user message immediately
         st.session_state.messages.append({
             "role": "customer",
             "content": user_input,
@@ -611,18 +613,13 @@ if st.session_state.auth == "customer":
         })
         try:
             send_message(conv_id, user_input)
-            # Poll for assistant reply
-            with st.spinner("Assistant is typing…"):
-                for _ in range(8):
-                    time.sleep(1)
-                    st.session_state.messages = fetch_messages(conv_id)
-                    # Check if last message is assistant
-                    if st.session_state.messages and st.session_state.messages[-1]["role"] == "assistant":
-                        break
+            # Fetch once after short delay for assistant reply
+            time.sleep(2)
+            st.session_state.messages = fetch_messages(conv_id)
             st.rerun()
         except Exception as exc:
             st.error(str(exc))
-            st.session_state.messages.pop()  # remove optimistic message
+            st.session_state.messages.pop()
 
 # ---------------------------------------------------------------------------
 # Staff console view
