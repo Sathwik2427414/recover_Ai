@@ -523,10 +523,10 @@ if st.session_state.auth == "customer":
         st.info("No conversations yet. Click '+ New Chat' to start.")
         st.stop()
 
-    # Make sure the selected conversation still exists
-    ids = [c["id"] for c in convs]
-    if st.session_state.conversation_id not in ids:
-        st.session_state.conversation_id = ids[0]
+    # Default to the most recent conversation only when nothing is selected.
+    # Never override an explicitly-selected (e.g. just-created) conversation.
+    if not st.session_state.conversation_id:
+        st.session_state.conversation_id = convs[0]["id"]
 
     # Conversation switch buttons — integer keys can never collide
     cols = st.columns(3)

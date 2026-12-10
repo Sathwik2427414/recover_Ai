@@ -71,7 +71,7 @@ class ConversationRepository(BaseRepository):
                 SELECT id, channel, status, last_message_at, created_at
                 FROM conversations
                 WHERE tenant_id = :tenant_id AND customer_id = :customer_id
-                ORDER BY last_message_at DESC NULLS LAST
+                ORDER BY COALESCE(last_message_at, created_at) DESC, created_at DESC
                 LIMIT :limit OFFSET :offset
             """),
             params,
