@@ -351,6 +351,25 @@ def staff_reply(conversation_id: str, content: str):
 
 
 # ---------------------------------------------------------------------------
+# Knowledge Base API
+# ---------------------------------------------------------------------------
+def list_kb_documents():
+    resp = api("/kb/documents")
+    if resp.status_code != 200:
+        return []
+    return resp.json()
+
+
+def upload_kb_document(title: str, doc_type: str, file) -> dict:
+    files = {"file": (file.name, file.getvalue(), file.type)}
+    data = {"title": title, "doc_type": doc_type}
+    resp = api("/kb/documents", "POST", data=data, files=files)
+    if resp.status_code not in (200, 201, 202):
+        raise RuntimeError(resp.json().get("detail", "Failed to upload document"))
+    return resp.json()
+
+
+# ---------------------------------------------------------------------------
 # Admin API
 # ---------------------------------------------------------------------------
 def metrics_summary():
@@ -631,8 +650,36 @@ elif st.session_state.auth == "staff":
 
     with tab_kb:
         st.write("Knowledge base documents.")
-        # KB is staff-only endpoint; show a placeholder link
-        st.info("KB management available via /kb documents endpoint on the backend.")
+        kb_docs = list_kb_documents()
+        if not kb_docs:
+            st.info("No knowledge base documents yet.")
+        else:
+            for doc in kb_docs:
+                with st.expander(
+                    f"{doc['title']} · {doc.get('doc_type','unknown')} · {doc.get('status','')}",
+                    expanded=False,
+                ):
+                    st.write(f"**ID:** {doc['id'][:8]}")
+                    st.write(f"**Type:** {doc.get('doc_type','')}")
+                    st.write(f"**Status:** {doc.get('status','')}")
+                    st.write(f"**Created:** {doc.get('created_at','')}")
+
+        st.divider()
+        st.write("Upload a new document to the knowledge base.")
+        kb_title = st.text_input("Title", key="kb_title")
+        kb_type = st.selectbox(
+            "Document type",
+            ["manual", "faq", "policy", "other"],
+            key="kb_type",
+        )
+        kb_file = st.file_uploader("Choose a file", type=["txt", "md", "pdf"], key="kb_file")
+        if st.button("Upload document", key="kb_upload") and kb_title and kb_file:
+            try:
+                result = upload_kb_document(kb_title, kb_type, kb_file)
+                st.success(f"Document uploaded: {result.get('message','')}")
+                st.rerun()
+            except Exception as exc:
+                st.error(str(exc))
 
 # ---------------------------------------------------------------------------
 # Admin metrics
