@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 import time
+from datetime import datetime
 from typing import Optional
 
 import requests
@@ -526,16 +527,33 @@ if st.session_state.auth == "customer":
     fresh_convs = list_conversations()
     st.session_state.conversations = fresh_convs
 
-    conv_options = {c["id"]: f"{c['id'][:8]} · {c.get('status','open')}" for c in fresh_convs}
+    conv_options = {}
+    for c in fresh_convs:
+        cid = c["id"]
+        created = c.get("created_at", "")
+        # Show date + status instead of raw UUID
+        try:
+            from datetime import datetime
+            dt = datetime.fromisoformat(created.replace("Z", "+00:00"))
+            date_str = dt.strftime("%b %d, %I:%M %p")
+        except Exception:
+            date_str = created[:16] if created else "Unknown"
+        label = f"{date_str} · {c.get('status','open')}"
+        conv_options[cid] = label
 
     c1, c2 = st.columns([3, 1])
     with c1:
         if conv_options:
+            # Default to the current conversation if still valid, else first
+            current = st.session_state.conversation_id
+            if current not in conv_options:
+                current = list(conv_options.keys())[0]
+            idx = list(conv_options.keys()).index(current)
             selected = st.selectbox(
                 "Open conversation",
                 options=list(conv_options.keys()),
                 format_func=lambda k: conv_options[k],
-                index=0,
+                index=idx,
                 key="conv_select",
             )
             if selected != st.session_state.conversation_id:
@@ -545,7 +563,7 @@ if st.session_state.auth == "customer":
             st.info("No conversations yet. Create one to start chatting.")
             selected = None
     with c2:
-        if st.button("+ New", key="new_conv", type="primary"):
+        if st.button("+ New Chat", key="new_conv", type="primary", use_container_width=True):
             new_conv = create_conversation()
             st.session_state.conversation_id = new_conv["id"]
             st.session_state.messages = []
