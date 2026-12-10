@@ -383,6 +383,24 @@ def metrics_summary():
 # ---------------------------------------------------------------------------
 # UI helpers
 # ---------------------------------------------------------------------------
+def fmt_dt(value) -> str:
+    """Friendly 'Mon DD, HH:MM AM' label from an ISO timestamp."""
+    if not value:
+        return "—"
+    try:
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        return dt.strftime("%b %d, %I:%M %p")
+    except Exception:
+        return str(value)[:16]
+
+
+def fmt_pct(value) -> str:
+    try:
+        return f"{float(value) * 100:.0f}%"
+    except Exception:
+        return "—"
+
+
 def render_message(role: str, content: str, ts: str = "", sources: list = None, escalation: dict = None):
     if role == "customer":
         avatar, bubble_class = "👤", "user"
@@ -433,12 +451,6 @@ with st.sidebar:
         st.write(f"**{ident['display_name']}**")
         st.caption(f"{st.session_state.auth} • {ident.get('role','')}")
         st.write("---")
-
-        if st.session_state.auth == "staff":
-            st.markdown("#### Escalation Queue")
-            esc_status = st.selectbox("Status", ["queued", "claimed", "all", "resolved"], key="sidebar_esc_status")
-            if st.button("Refresh", key="refresh_esc"):
-                st.rerun()
 
         st.write("---")
         if st.button("Sign out", use_container_width=True):
@@ -594,45 +606,97 @@ elif st.session_state.auth == "staff":
     role = ident.get("role", "agent")
     st.markdown(f"#### Staff Console — {role.title()}")
 
-    tab_queue, tab_conv, tab_kb = st.tabs(["Escalation Queue", "Conversations", "Knowledge Base"])
+    tab_queue, tab_kb = st.tabs(["Support Cases", "Knowledge Base"])
 
     with tab_queue:
-        st.write("Pending escalations awaiting a specialist.")
-        status = st.selectbox("Status", ["queued", "claimed", "all", "resolved"], key="esc_status")
+        status = st.selectbox(
+            "Show cases",
+            ["all", "queued", "claimed", "resolved"],
+            key="esc_status",
+            help="Filter support cases by status",
+        )
         escalations = list_escalations(status)
         if not escalations:
-            st.info("No escalations.")
-        for esc in escalations:
-            with st.expander(
-                f"{esc['issue_id'][:8]} · {esc.get('status','')} · {esc.get('priority','normal')}",
-                expanded=False,
-            ):
-                st.write(f"**Reason:** {esc.get('reason','')}")
-                st.write(f"**Customer:** {esc['customer_id'][:8]}")
-                pkg = esc.get("handoff_package") or {}
-                if pkg:
-                    st.json(pkg)
-                c1, c2, c3 = st.columns(3)
-                with c1:
-                    if esc["status"] == "queued" and st.button("Claim", key=f"claim_{esc['id']}"):
-                        claim_escalation(str(esc["id"]))
-                        st.rerun()
-                with c2:
-                    if esc["status"] == "claimed" and st.button("Resolve", key=f"resolve_{esc['id']}"):
-                        resolve_escalation(str(esc["id"]))
-                        st.rerun()
+            st.info("No support cases in this view.")
 
-    with tab_conv:
-        st.write("Post staff replies to customer conversations.")
-        conv_id = st.text_input("Conversation ID", key="staff_conv_id")
-        reply_text = st.text_area("Reply", key="staff_reply_text", height=100)
-        if st.button("Send reply", key="staff_send_reply") and conv_id and reply_text:
-            try:
-                staff_reply(conv_id, reply_text)
-                st.success("Reply sent")
-                st.rerun()
-            except Exception as exc:
-                st.error(str(exc))
+        for esc in escalations:
+            pkg = esc.get("handoff_package") or {}
+            esc_id = str(esc.get("id"))
+            summary = pkg.get("issue_summary") or esc.get("reason") or "Support case"
+            email = pkg.get("customer_email") or "Unknown customer"
+            priority = str(esc.get("priority", "normal")).title()
+            cstatus = str(esc.get("status", "")).title()
+            conv_id = pkg.get("conversation_id")
+
+            with st.container(border=True):
+                st.markdown(f"#### {summary}")
+                st.caption(
+                    f"👤 {email} · Priority {priority} · Status {cstatus} · "
+                    f"Opened {fmt_dt(esc.get('created_at'))}"
+                )
+
+                m1, m2, m3 = st.columns(3)
+                m1.metric("Contacts", pkg.get("contact_count", "—"))
+                m2.metric("Progress", fmt_pct(pkg.get("progress_score")))
+                m3.metric("Risk", fmt_pct(pkg.get("risk_score")))
+
+                reason = pkg.get("escalate_reason") or esc.get("reason")
+                if reason:
+                    st.markdown(f"**Why escalated:** {reason}")
+
+                history = pkg.get("conversation_history") or []
+                with st.expander(f"💬 What the customer said ({len(history)} messages)", expanded=False):
+                    if not history:
+                        st.caption("No conversation transcript available.")
+                    for turn in history:
+                        who = "👤 Customer" if turn.get("role") == "customer" else "🤖 AI"
+                        st.markdown(f"**{who}:** {turn.get('content','')}")
+
+                nxt = pkg.get("recommended_next_step")
+                if nxt:
+                    st.info(f"**Recommended next step:** {nxt}")
+
+                if not conv_id:
+                    st.caption("No linked conversation for this case.")
+                elif esc.get("status") == "queued":
+                    if st.button("✅ Claim this case", key=f"claim_{esc_id}", type="primary"):
+                        try:
+                            claim_escalation(esc_id)
+                            st.success("Case claimed. The customer has been notified.")
+                            st.rerun()
+                        except Exception as exc:
+                            st.error(str(exc))
+                elif esc.get("status") == "claimed":
+                    reply = st.text_area(
+                        "Reply to customer",
+                        key=f"reply_{esc_id}",
+                        height=80,
+                        placeholder="Type your reply…",
+                    )
+                    rc1, rc2 = st.columns(2)
+                    with rc1:
+                        if st.button(
+                            "📨 Send reply",
+                            key=f"send_{esc_id}",
+                            type="primary",
+                            disabled=not reply.strip(),
+                        ):
+                            try:
+                                staff_reply(conv_id, reply)
+                                st.success("Reply sent to the customer.")
+                                st.rerun()
+                            except Exception as exc:
+                                st.error(str(exc))
+                    with rc2:
+                        if st.button("🏁 Resolve case", key=f"resolve_{esc_id}"):
+                            try:
+                                resolve_escalation(esc_id)
+                                st.success("Case resolved and closed.")
+                                st.rerun()
+                            except Exception as exc:
+                                st.error(str(exc))
+                elif esc.get("status") == "resolved":
+                    st.success("✅ This case is resolved.")
 
     with tab_kb:
         st.write("Knowledge base documents.")
@@ -641,14 +705,12 @@ elif st.session_state.auth == "staff":
             st.info("No knowledge base documents yet.")
         else:
             for doc in kb_docs:
-                with st.expander(
-                    f"{doc['title']} · {doc.get('doc_type','unknown')} · {doc.get('status','')}",
-                    expanded=False,
-                ):
-                    st.write(f"**ID:** {doc['id'][:8]}")
-                    st.write(f"**Type:** {doc.get('doc_type','')}")
-                    st.write(f"**Status:** {doc.get('status','')}")
-                    st.write(f"**Created:** {doc.get('created_at','')}")
+                with st.expander(f"📄 {doc['title']}", expanded=False):
+                    st.caption(
+                        f"Type: {str(doc.get('doc_type','unknown')).title()} · "
+                        f"Status: {str(doc.get('status','')).title()} · "
+                        f"Added {fmt_dt(doc.get('created_at'))}"
+                    )
 
         st.divider()
         st.write("Upload a new document to the knowledge base.")
