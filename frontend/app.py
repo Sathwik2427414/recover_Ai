@@ -553,6 +553,15 @@ if st.session_state.auth == "customer":
         conv_options[cid] = label
 
     if conv_options:
+        # Deduplicate by conversation ID (keep first occurrence)
+        seen = set()
+        unique_convs = []
+        for cid, label in conv_options.items():
+            if cid not in seen:
+                seen.add(cid)
+                unique_convs.append((cid, label))
+        conv_options = dict(unique_convs)
+
         # Ensure current conversation is valid
         current = st.session_state.conversation_id
         if current not in conv_options:
@@ -565,7 +574,8 @@ if st.session_state.auth == "customer":
             with cols[i % 3]:
                 is_active = (cid == st.session_state.conversation_id)
                 btn_type = "primary" if is_active else "secondary"
-                if st.button(label, key=f"conv_{cid}", use_container_width=True, type=btn_type):
+                safe_key = f"conv_{cid.replace('-', '_')}"
+                if st.button(label, key=safe_key, use_container_width=True, type=btn_type):
                     if cid != st.session_state.conversation_id:
                         st.session_state.conversation_id = cid
                         st.session_state.messages = fetch_messages(cid)
