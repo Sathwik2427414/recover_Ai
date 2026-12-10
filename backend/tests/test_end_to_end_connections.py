@@ -243,6 +243,15 @@ async def test_full_demo_mode_customer_to_staff_flow():
                 assert r_claim.status_code == 200
                 assert r_claim.json()["status"] == "claimed"
 
+                # Claiming posts a customer-visible staff message into the conversation
+                r_after_claim = await client.get(
+                    f"/conversations/{conv_id}/messages", cookies=cust_cookies
+                )
+                assert any(
+                    m["role"] == "staff" and "claimed your case" in m["content"]
+                    for m in r_after_claim.json()
+                )
+
                 r_queue_after_claim = await client.get(
                     "/staff/escalations?status=active",
                     cookies=staff_cookies,

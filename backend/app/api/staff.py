@@ -42,6 +42,47 @@ class StaffReplyIn(BaseModel):
     content: str
 
 
+CLAIM_MESSAGE = "✅ A support specialist has claimed your case and will follow up shortly."
+RESOLVE_MESSAGE = "✅ Your case has been resolved. Thank you for your patience."
+
+
+async def _notify_customer(
+    session, tenant_id, conversation_id: uuid.UUID, customer_id: uuid.UUID, content: str
+) -> None:
+    """Post a staff message into the customer's conversation and update activity."""
+    msg_repo = MessageRepository(session, tenant_id)
+    conv_repo = ConversationRepository(session, tenant_id)
+    msg = await msg_repo.create(
+        conversation_id=conversation_id,
+        customer_id=customer_id,
+        role="staff",
+        content=content,
+        content_redacted=content,
+    )
+    await conv_repo.update_last_message(conversation_id, clock.now())
+    await event_bus.publish(str(conversation_id), {
+        "type": "message", "role": "staff", "content": content,
+    })
+    return msg
+
+
+def _notify_customer_demo(conversation_id: str, content: str) -> None:
+    """In-memory fallback: append a staff message to the demo store."""
+    from app.api.chat import _DEMO_MESSAGES, _DEMO_CONVERSATIONS
+    now = clock.now()
+    _DEMO_MESSAGES.setdefault(conversation_id, []).append({
+        "id": uuid.uuid4(),
+        "conversation_id": uuid.UUID(conversation_id),
+        "seq": len(_DEMO_MESSAGES.get(conversation_id, [])) + 1,
+        "role": "staff",
+        "content": content,
+        "content_redacted": content,
+        "created_at": now,
+    })
+    if conversation_id in _DEMO_CONVERSATIONS:
+        _DEMO_CONVERSATIONS[conversation_id]["last_message_at"] = now
+
+
 # ---------------------------------------------------------------------------
 # Escalation queue
 # ---------------------------------------------------------------------------
@@ -193,6 +234,17 @@ async def claim_escalation(
 
             await repo.claim(escalation_id, staff["staff_id"], clock.now())
             esc = await repo.get_by_id(escalation_id)
+            conv_id_str = (esc.get("handoff_package") or {}).get("conversation_id") if esc else None
+            if conv_id_str:
+                try:
+                    await _notify_customer(
+                        session, tenant_id, uuid.UUID(str(conv_id_str)),
+                        esc["customer_id"], CLAIM_MESSAGE,
+                    )
+                except ResolveAIError:
+                    raise
+                except Exception:
+                    pass
             return _row_to_escalation_out(esc)
         except ResolveAIError:
             raise
@@ -209,6 +261,9 @@ async def claim_escalation(
     esc["status"] = "claimed"
     esc["claimed_by"] = str(staff["staff_id"])
     esc["claimed_at"] = clock.now().isoformat()
+    conv_id_str = (esc.get("handoff_package") or {}).get("conversation_id")
+    if conv_id_str:
+        _notify_customer_demo(conv_id_str, CLAIM_MESSAGE)
     return _row_to_escalation_out(esc)
 
 
@@ -229,6 +284,18 @@ async def resolve_escalation(
                 raise NotFoundError("Escalation not found")
 
             await repo.resolve(escalation_id, clock.now())
+            conv_id_str = (esc.get("handoff_package") or {}).get("conversation_id")
+            if conv_id_str:
+                try:
+                    conv_uuid = uuid.UUID(str(conv_id_str))
+                    await _notify_customer(
+                        session, tenant_id, conv_uuid, esc["customer_id"], RESOLVE_MESSAGE
+                    )
+                    await ConversationRepository(session, tenant_id).set_status(conv_uuid, "closed")
+                except ResolveAIError:
+                    raise
+                except Exception:
+                    pass
             return {"ok": True, "escalation_id": str(escalation_id)}
         except ResolveAIError:
             raise
@@ -241,6 +308,9 @@ async def resolve_escalation(
     if not esc:
         raise NotFoundError("Escalation not found")
     esc["status"] = "resolved"
+    conv_id_str = (esc.get("handoff_package") or {}).get("conversation_id")
+    if conv_id_str:
+        _notify_customer_demo(conv_id_str, RESOLVE_MESSAGE)
     return {"ok": True, "escalation_id": str(escalation_id)}
 
 

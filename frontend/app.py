@@ -384,8 +384,12 @@ def metrics_summary():
 # UI helpers
 # ---------------------------------------------------------------------------
 def render_message(role: str, content: str, ts: str = "", sources: list = None, escalation: dict = None):
-    avatar = "👤" if role == "customer" else "🤖"
-    bubble_class = "user" if role == "customer" else "assistant"
+    if role == "customer":
+        avatar, bubble_class = "👤", "user"
+    elif role == "staff":
+        avatar, bubble_class = "🧑‍💼", "assistant"
+    else:
+        avatar, bubble_class = "🤖", "assistant"
     st.markdown(
         f"""
         <div class="msg {bubble_class}">
@@ -504,10 +508,15 @@ st.divider()
 if st.session_state.auth == "customer":
     st.markdown("#### Conversations")
 
-    if st.button("+ New Chat", key="btn_new_chat", type="primary"):
-        new_conv = create_conversation()
-        st.session_state.conversation_id = new_conv["id"]
-        st.session_state.messages = []
+    cbtn1, cbtn2 = st.columns([1, 1])
+    with cbtn1:
+        if st.button("+ New Chat", key="btn_new_chat", type="primary", use_container_width=True):
+            new_conv = create_conversation()
+            st.session_state.conversation_id = new_conv["id"]
+            st.session_state.messages = []
+    with cbtn2:
+        if st.button("🔄 Refresh", key="btn_refresh", use_container_width=True):
+            st.rerun()
 
     st.divider()
 

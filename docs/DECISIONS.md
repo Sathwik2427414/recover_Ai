@@ -34,3 +34,4 @@ This document records every deviation from the spec and every default chosen by 
 | 2026-12-05 | P9 | Cancel and address change allowed only before shipment (confirmed/processing) and within configured windows | Matches realistic carrier constraints; thresholds live in config.py |
 | 2026-12-05 | P9 | Output guard maps each action-claim type to the specific tool(s) that can prove it | Prevents a successful order lookup from justifying an unproven refund/cancel claim |
 | 2026-12-05 | P9 | ToolResult carries tool_name; data-key inference remains as a fallback | Backward-compatible with existing tests while giving the guard exact evidence |
+| 2026-12-10 | P9 | Staff claim/resolve post a staff message into the customer's conversation (resolve also sets status=closed) | Customers previously saw no change when staff acted; escalation's handoff_package carries conversation_id, so a visible status message closes the feedback loop |
