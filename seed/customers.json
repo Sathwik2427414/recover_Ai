@@ -1,0 +1,58 @@
+[
+  {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "email": "alice@example.com",
+    "display_name": "Alice Kumar",
+    "verification_code": "ALICE123",
+    "scenarios": ["S1", "S4"]
+  },
+  {
+    "id": "00000000-0000-0000-0000-000000000002",
+    "email": "bob@example.com",
+    "display_name": "Bob Sharma",
+    "verification_code": "BOB456",
+    "scenarios": ["S2", "S6"]
+  },
+  {
+    "id": "00000000-0000-0000-0000-000000000003",
+    "email": "carol@example.com",
+    "display_name": "Carol Patel",
+    "verification_code": "CAROL789",
+    "scenarios": ["S3"]
+  },
+  {
+    "id": "00000000-0000-0000-0000-000000000004",
+    "email": "dave@example.com",
+    "display_name": "Dave Singh",
+    "verification_code": "DAVE012",
+    "scenarios": ["S5"]
+  },
+  {
+    "id": "00000000-0000-0000-0000-000000000005",
+    "email": "eve@example.com",
+    "display_name": "Eve Nair",
+    "verification_code": "EVE345",
+    "scenarios": ["S7", "S8"]
+  },
+  {
+    "id": "00000000-0000-0000-0000-000000000006",
+    "email": "farah@example.com",
+    "display_name": "Farah Khan",
+    "verification_code": "FARAH678",
+    "scenarios": ["S11"]
+  },
+  {
+    "id": "00000000-0000-0000-0000-000000000007",
+    "email": "gaurav@example.com",
+    "display_name": "Gaurav Mehta",
+    "verification_code": "GAURAV901",
+    "scenarios": ["S12"]
+  },
+  {
+    "id": "00000000-0000-0000-0000-000000000008",
+    "email": "heena@example.com",
+    "display_name": "Heena Rao",
+    "verification_code": "HEENA234",
+    "scenarios": ["S13"]
+  }
+]

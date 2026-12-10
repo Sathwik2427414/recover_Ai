@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: ["*"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  backend:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: resolveai
+          POSTGRES_PASSWORD: resolveai
+          POSTGRES_DB: resolveai
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install dependencies
+        working-directory: backend
+        run: uv pip install --system -e ".[dev]"
+
+      - name: Lint with ruff
+        working-directory: backend
+        run: uv run ruff check app/ tests/
+
+      - name: Type check with mypy
+        working-directory: backend
+        run: uv run mypy app/ --ignore-missing-imports
+
+      - name: Run migrations up
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+asyncpg://resolveai:resolveai@localhost:5432/resolveai
+          JWT_SECRET: test-secret
+          LLM_API_KEY: test-key
+        run: uv run alembic upgrade head
+
+      - name: Run migrations down
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+asyncpg://resolveai:resolveai@localhost:5432/resolveai
+          JWT_SECRET: test-secret
+          LLM_API_KEY: test-key
+        run: uv run alembic downgrade base
+
+      - name: Run backend tests
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+asyncpg://resolveai:resolveai@localhost:5432/resolveai
+          JWT_SECRET: test-secret
+          LLM_API_KEY: test-key
+          DEMO_MODE: "true"
+        run: uv run pytest tests/ -v --tb=short
+
+  frontend:
+    name: Frontend Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install pnpm
+        run: npm install -g pnpm
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: pnpm install
+
+      - name: Type check
+        working-directory: frontend
+        run: pnpm type-check
+
+      - name: Lint
+        working-directory: frontend
+        run: pnpm lint
+
+      - name: Run frontend tests
+        working-directory: frontend
+        run: pnpm test
+
+  api-contract:
+    name: API Contract Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify api.d.ts is committed
+        run: |
+          test -f frontend/src/types/api.d.ts || (echo "ERROR: frontend/src/types/api.d.ts missing. Run make api-types." && exit 1)
+          echo "api.d.ts exists"
+

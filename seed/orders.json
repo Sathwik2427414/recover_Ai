@@ -1,0 +1,431 @@
+[
+  {
+    "order_id": "ORD-20001",
+    "customer_email": "alice@example.com",
+    "status": "confirmed",
+    "items": [
+      {"sku": "WATCH-PRO-01", "name": "Smartwatch Pro", "qty": 1, "price": 15999, "category": "wearables", "warranty_months": 12}
+    ],
+    "total": 15999,
+    "placed_at": "2026-11-18T10:00:00Z",
+    "eta": "2026-11-25",
+    "carrier": null,
+    "tracking_id": null,
+    "shipping_address": {"line1": "42 Indiranagar 2nd Stage", "city": "Bengaluru", "state": "Karnataka", "postal_code": "560038", "country": "IN"},
+    "tracking_events": [],
+    "delivered_at": null,
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20002",
+    "customer_email": "bob@example.com",
+    "status": "return_requested",
+    "items": [
+      {"sku": "AUDIO-BUDS-02", "name": "Wireless Earbuds", "qty": 1, "price": 2499, "category": "audio", "warranty_months": 6}
+    ],
+    "total": 2499,
+    "placed_at": "2026-11-10T14:00:00Z",
+    "eta": null,
+    "carrier": "BlueDart",
+    "tracking_id": "BD123456",
+    "shipping_address": {"line1": "12B Andheri West", "city": "Mumbai", "state": "Maharashtra", "postal_code": "400058", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Mumbai Hub", "timestamp": "2026-11-11T09:10:00Z"},
+      {"status": "delivered", "location": "Mumbai", "timestamp": "2026-11-13T16:40:00Z"},
+      {"status": "return_picked_up", "location": "Mumbai", "timestamp": "2026-11-16T11:00:00Z"}
+    ],
+    "delivered_at": "2026-11-13T16:40:00Z",
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20003",
+    "customer_email": "carol@example.com",
+    "status": "shipped",
+    "items": [
+      {"sku": "KITCHEN-KETTLE-03", "name": "Electric Kettle", "qty": 1, "price": 1299, "category": "home", "warranty_months": 12}
+    ],
+    "total": 1299,
+    "placed_at": "2026-11-15T09:00:00Z",
+    "eta": "2026-11-19",
+    "carrier": "Delhivery",
+    "tracking_id": "DL789012",
+    "shipping_address": {"line1": "7 Satellite Road", "city": "Ahmedabad", "state": "Gujarat", "postal_code": "380015", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Ahmedabad Hub", "timestamp": "2026-11-16T08:30:00Z"},
+      {"status": "in_transit", "location": "Vadodara Hub", "timestamp": "2026-11-17T07:15:00Z"}
+    ],
+    "delivered_at": null,
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20004",
+    "customer_email": "alice@example.com",
+    "status": "delivered",
+    "items": [
+      {"sku": "ACC-CASE-04", "name": "Phone Case", "qty": 2, "price": 299, "category": "accessories", "warranty_months": 0}
+    ],
+    "total": 598,
+    "placed_at": "2026-11-12T11:00:00Z",
+    "eta": null,
+    "carrier": "DTDC",
+    "tracking_id": "DTDC345678",
+    "shipping_address": {"line1": "42 Indiranagar 2nd Stage", "city": "Bengaluru", "state": "Karnataka", "postal_code": "560038", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Bengaluru Hub", "timestamp": "2026-11-13T10:00:00Z"},
+      {"status": "out_for_delivery", "location": "Bengaluru", "timestamp": "2026-11-16T08:00:00Z"},
+      {"status": "delivered", "location": "Bengaluru", "timestamp": "2026-11-16T13:20:00Z"}
+    ],
+    "delivered_at": "2026-11-16T13:20:00Z",
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20005",
+    "customer_email": "dave@example.com",
+    "status": "return_requested",
+    "items": [
+      {"sku": "GAMING-MOUSE-05", "name": "Gaming Mouse", "qty": 1, "price": 3499, "category": "computers", "warranty_months": 24}
+    ],
+    "total": 3499,
+    "placed_at": "2026-11-08T16:00:00Z",
+    "eta": null,
+    "carrier": "FedEx",
+    "tracking_id": "FE901234",
+    "shipping_address": {"line1": "88 Saket", "city": "New Delhi", "state": "Delhi", "postal_code": "110017", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Delhi Hub", "timestamp": "2026-11-09T12:00:00Z"},
+      {"status": "delivered", "location": "New Delhi", "timestamp": "2026-11-12T15:30:00Z"},
+      {"status": "return_picked_up", "location": "New Delhi", "timestamp": "2026-11-20T10:15:00Z"}
+    ],
+    "delivered_at": "2026-11-12T15:30:00Z",
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20006",
+    "customer_email": "dave@example.com",
+    "status": "return_requested",
+    "items": [
+      {"sku": "COMP-KEYBOARD-06", "name": "Mechanical Keyboard", "qty": 1, "price": 4999, "category": "computers", "warranty_months": 24}
+    ],
+    "total": 4999,
+    "placed_at": "2026-11-09T12:00:00Z",
+    "eta": null,
+    "carrier": "FedEx",
+    "tracking_id": "FE567890",
+    "shipping_address": {"line1": "88 Saket", "city": "New Delhi", "state": "Delhi", "postal_code": "110017", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Delhi Hub", "timestamp": "2026-11-10T09:00:00Z"},
+      {"status": "delivered", "location": "New Delhi", "timestamp": "2026-11-12T17:10:00Z"},
+      {"status": "return_picked_up", "location": "New Delhi", "timestamp": "2026-11-21T09:45:00Z"}
+    ],
+    "delivered_at": "2026-11-12T17:10:00Z",
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20007",
+    "customer_email": "alice@example.com",
+    "status": "delivered",
+    "items": [
+      {"sku": "AUDIO-SPKR-07", "name": "Bluetooth Speaker", "qty": 1, "price": 2999, "category": "audio", "warranty_months": 12}
+    ],
+    "total": 2999,
+    "placed_at": "2026-11-20T10:30:00Z",
+    "eta": null,
+    "carrier": "Delhivery",
+    "tracking_id": "DL456789",
+    "shipping_address": {"line1": "42 Indiranagar 2nd Stage", "city": "Bengaluru", "state": "Karnataka", "postal_code": "560038", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Bengaluru Hub", "timestamp": "2026-11-21T08:00:00Z"},
+      {"status": "out_for_delivery", "location": "Bengaluru", "timestamp": "2026-11-24T09:00:00Z"},
+      {"status": "delivered", "location": "Bengaluru", "timestamp": "2026-11-24T14:05:00Z"}
+    ],
+    "delivered_at": "2026-11-24T14:05:00Z",
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20008",
+    "customer_email": "bob@example.com",
+    "status": "shipped",
+    "items": [
+      {"sku": "POWER-BANK-08", "name": "Power Bank 20000mAh", "qty": 1, "price": 1799, "category": "accessories", "warranty_months": 12}
+    ],
+    "total": 1799,
+    "placed_at": "2026-11-28T09:15:00Z",
+    "eta": "2026-12-03",
+    "carrier": "BlueDart",
+    "tracking_id": "BD223344",
+    "shipping_address": {"line1": "12B Andheri West", "city": "Mumbai", "state": "Maharashtra", "postal_code": "400058", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Mumbai Hub", "timestamp": "2026-11-29T07:40:00Z"},
+      {"status": "in_transit", "location": "Thane Hub", "timestamp": "2026-12-01T06:55:00Z"}
+    ],
+    "delivered_at": null,
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20009",
+    "customer_email": "carol@example.com",
+    "status": "delivered",
+    "items": [
+      {"sku": "DESK-STAND-09", "name": "Laptop Stand", "qty": 1, "price": 2299, "category": "accessories", "warranty_months": 6}
+    ],
+    "total": 2299,
+    "placed_at": "2026-10-28T15:00:00Z",
+    "eta": null,
+    "carrier": "DTDC",
+    "tracking_id": "DTDC998877",
+    "shipping_address": {"line1": "7 Satellite Road", "city": "Ahmedabad", "state": "Gujarat", "postal_code": "380015", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Ahmedabad Hub", "timestamp": "2026-10-29T11:00:00Z"},
+      {"status": "delivered", "location": "Ahmedabad", "timestamp": "2026-11-02T12:30:00Z"}
+    ],
+    "delivered_at": "2026-11-02T12:30:00Z",
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20010",
+    "customer_email": "carol@example.com",
+    "status": "processing",
+    "items": [
+      {"sku": "COMP-HUB-10", "name": "USB-C Hub 7-in-1", "qty": 1, "price": 1499, "category": "computers", "warranty_months": 12}
+    ],
+    "total": 1499,
+    "placed_at": "2026-12-02T13:20:00Z",
+    "eta": "2026-12-08",
+    "carrier": null,
+    "tracking_id": null,
+    "shipping_address": {"line1": "7 Satellite Road", "city": "Ahmedabad", "state": "Gujarat", "postal_code": "380015", "country": "IN"},
+    "tracking_events": [],
+    "delivered_at": null,
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20011",
+    "customer_email": "eve@example.com",
+    "status": "shipped",
+    "items": [
+      {"sku": "WEAR-BAND-11", "name": "Fitness Band", "qty": 1, "price": 2199, "category": "wearables", "warranty_months": 12}
+    ],
+    "total": 2199,
+    "placed_at": "2026-11-29T18:00:00Z",
+    "eta": "2026-12-04",
+    "carrier": "Delhivery",
+    "tracking_id": "DL112233",
+    "shipping_address": {"line1": "21 Koregaon Park", "city": "Pune", "state": "Maharashtra", "postal_code": "411001", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Pune Hub", "timestamp": "2026-11-30T08:20:00Z"},
+      {"status": "in_transit", "location": "Pune Hub", "timestamp": "2026-12-02T09:10:00Z"}
+    ],
+    "delivered_at": null,
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20012",
+    "customer_email": "eve@example.com",
+    "status": "delivered",
+    "items": [
+      {"sku": "FIT-YOGA-12", "name": "Yoga Mat", "qty": 1, "price": 899, "category": "fitness", "warranty_months": 0}
+    ],
+    "total": 899,
+    "placed_at": "2026-11-05T08:00:00Z",
+    "eta": null,
+    "carrier": "FedEx",
+    "tracking_id": "FE334455",
+    "shipping_address": {"line1": "21 Koregaon Park", "city": "Pune", "state": "Maharashtra", "postal_code": "411001", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Pune Hub", "timestamp": "2026-11-06T10:00:00Z"},
+      {"status": "delivered", "location": "Pune", "timestamp": "2026-11-09T11:15:00Z"}
+    ],
+    "delivered_at": "2026-11-09T11:15:00Z",
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20013",
+    "customer_email": "farah@example.com",
+    "status": "out_for_delivery",
+    "items": [
+      {"sku": "KITCHEN-AIRFRY-13", "name": "Air Fryer 4L", "qty": 1, "price": 4499, "category": "home", "warranty_months": 12}
+    ],
+    "total": 4499,
+    "placed_at": "2026-11-30T11:00:00Z",
+    "eta": "2026-12-05",
+    "carrier": "BlueDart",
+    "tracking_id": "BD556677",
+    "shipping_address": {"line1": "5 Jubilee Hills", "city": "Hyderabad", "state": "Telangana", "postal_code": "500033", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Hyderabad Hub", "timestamp": "2026-12-01T09:00:00Z"},
+      {"status": "in_transit", "location": "Hyderabad Hub", "timestamp": "2026-12-03T10:30:00Z"},
+      {"status": "out_for_delivery", "location": "Hyderabad", "timestamp": "2026-12-05T08:00:00Z"}
+    ],
+    "delivered_at": null,
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20014",
+    "customer_email": "farah@example.com",
+    "status": "cancelled",
+    "items": [
+      {"sku": "KITCHEN-COFFEE-14", "name": "Coffee Maker", "qty": 1, "price": 3299, "category": "home", "warranty_months": 12}
+    ],
+    "total": 3299,
+    "placed_at": "2026-11-22T10:00:00Z",
+    "eta": null,
+    "carrier": null,
+    "tracking_id": null,
+    "shipping_address": {"line1": "5 Jubilee Hills", "city": "Hyderabad", "state": "Telangana", "postal_code": "500033", "country": "IN"},
+    "tracking_events": [],
+    "delivered_at": null,
+    "cancelled_at": "2026-11-22T10:20:00Z",
+    "cancel_reason": "Ordered by mistake"
+  },
+  {
+    "order_id": "ORD-20015",
+    "customer_email": "gaurav@example.com",
+    "status": "delivered",
+    "items": [
+      {"sku": "SHOE-RUN-15", "name": "Running Shoes", "qty": 1, "price": 2799, "category": "apparel", "warranty_months": 3}
+    ],
+    "total": 2799,
+    "placed_at": "2026-10-20T09:30:00Z",
+    "eta": null,
+    "carrier": "Delhivery",
+    "tracking_id": "DL667788",
+    "shipping_address": {"line1": "9 Malviya Nagar", "city": "Jaipur", "state": "Rajasthan", "postal_code": "302017", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Jaipur Hub", "timestamp": "2026-10-21T08:00:00Z"},
+      {"status": "delivered", "location": "Jaipur", "timestamp": "2026-10-25T16:00:00Z"}
+    ],
+    "delivered_at": "2026-10-25T16:00:00Z",
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20016",
+    "customer_email": "gaurav@example.com",
+    "status": "processing",
+    "items": [
+      {"sku": "BAG-DAY-16", "name": "Everyday Backpack", "qty": 1, "price": 1299, "category": "accessories", "warranty_months": 6}
+    ],
+    "total": 1299,
+    "placed_at": "2026-12-03T17:45:00Z",
+    "eta": "2026-12-09",
+    "carrier": null,
+    "tracking_id": null,
+    "shipping_address": {"line1": "9 Malviya Nagar", "city": "Jaipur", "state": "Rajasthan", "postal_code": "302017", "country": "IN"},
+    "tracking_events": [],
+    "delivered_at": null,
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20017",
+    "customer_email": "heena@example.com",
+    "status": "shipped",
+    "items": [
+      {"sku": "HOME-LAMP-17", "name": "Desk Lamp", "qty": 1, "price": 1199, "category": "home", "warranty_months": 12}
+    ],
+    "total": 1199,
+    "placed_at": "2026-12-01T08:30:00Z",
+    "eta": "2026-12-06",
+    "carrier": "DTDC",
+    "tracking_id": "DTDC112233",
+    "shipping_address": {"line1": "3 Marine Drive", "city": "Kochi", "state": "Kerala", "postal_code": "682031", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Kochi Hub", "timestamp": "2026-12-02T09:00:00Z"}
+    ],
+    "delivered_at": null,
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20018",
+    "customer_email": "heena@example.com",
+    "status": "returned",
+    "items": [
+      {"sku": "KITCHEN-DINNER-18", "name": "Ceramic Dinner Set", "qty": 1, "price": 3999, "category": "home", "warranty_months": 0}
+    ],
+    "total": 3999,
+    "placed_at": "2026-10-15T12:00:00Z",
+    "eta": null,
+    "carrier": "Delhivery",
+    "tracking_id": "DL998877",
+    "shipping_address": {"line1": "3 Marine Drive", "city": "Kochi", "state": "Kerala", "postal_code": "682031", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Kochi Hub", "timestamp": "2026-10-16T10:00:00Z"},
+      {"status": "delivered", "location": "Kochi", "timestamp": "2026-10-20T14:00:00Z"},
+      {"status": "return_picked_up", "location": "Kochi", "timestamp": "2026-10-22T11:00:00Z"}
+    ],
+    "delivered_at": "2026-10-20T14:00:00Z",
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20019",
+    "customer_email": "bob@example.com",
+    "status": "cancelled",
+    "items": [
+      {"sku": "LIGHT-BULB-19", "name": "Smart Bulb 4-Pack", "qty": 1, "price": 999, "category": "home", "warranty_months": 12}
+    ],
+    "total": 999,
+    "placed_at": "2026-11-26T15:00:00Z",
+    "eta": null,
+    "carrier": null,
+    "tracking_id": null,
+    "shipping_address": {"line1": "12B Andheri West", "city": "Mumbai", "state": "Maharashtra", "postal_code": "400058", "country": "IN"},
+    "tracking_events": [],
+    "delivered_at": null,
+    "cancelled_at": "2026-11-26T15:30:00Z",
+    "cancel_reason": "Found a better price elsewhere"
+  },
+  {
+    "order_id": "ORD-20020",
+    "customer_email": "alice@example.com",
+    "status": "confirmed",
+    "items": [
+      {"sku": "ACC-SLEEVE-20", "name": "Tablet Sleeve", "qty": 1, "price": 799, "category": "accessories", "warranty_months": 0}
+    ],
+    "total": 799,
+    "placed_at": "2026-12-04T09:00:00Z",
+    "eta": "2026-12-10",
+    "carrier": null,
+    "tracking_id": null,
+    "shipping_address": {"line1": "42 Indiranagar 2nd Stage", "city": "Bengaluru", "state": "Karnataka", "postal_code": "560038", "country": "IN"},
+    "tracking_events": [],
+    "delivered_at": null,
+    "cancelled_at": null,
+    "cancel_reason": null
+  },
+  {
+    "order_id": "ORD-20021",
+    "customer_email": "alice@example.com",
+    "status": "delivered",
+    "items": [
+      {"sku": "MON-4K-21", "name": "4K Monitor 27 inch", "qty": 1, "price": 18999, "category": "computers", "warranty_months": 24}
+    ],
+    "total": 18999,
+    "placed_at": "2026-11-24T10:00:00Z",
+    "eta": null,
+    "carrier": "Delhivery",
+    "tracking_id": "DL445566",
+    "shipping_address": {"line1": "42 Indiranagar 2nd Stage", "city": "Bengaluru", "state": "Karnataka", "postal_code": "560038", "country": "IN"},
+    "tracking_events": [
+      {"status": "picked_up", "location": "Bengaluru Hub", "timestamp": "2026-11-25T09:00:00Z"},
+      {"status": "delivered", "location": "Bengaluru", "timestamp": "2026-11-28T15:00:00Z"}
+    ],
+    "delivered_at": "2026-11-28T15:00:00Z",
+    "cancelled_at": null,
+    "cancel_reason": null
+  }
+]
