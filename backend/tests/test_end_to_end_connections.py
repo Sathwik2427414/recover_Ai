@@ -232,6 +232,7 @@ async def test_full_demo_mode_customer_to_staff_flow():
                     None,
                 )
                 assert matched_esc is not None
+                assert matched_esc["customer_email"] == "alice@example.com"
                 esc_id = matched_esc["id"]
 
                 # 7. Staff claims escalation -> stays in active list

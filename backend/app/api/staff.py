@@ -31,6 +31,7 @@ class EscalationOut(BaseModel):
     reason: str
     status: str
     priority: str = "normal"
+    customer_email: str = ""
     queued_at: str
     created_at: str
     handoff_package: dict = {}
@@ -96,6 +97,9 @@ def _row_to_escalation_out(r: dict) -> EscalationOut:
         except Exception:
             pkg = {}
     priority = pkg.get("priority", "normal") if isinstance(pkg, dict) else "normal"
+    email = r.get("customer_email") or (
+        pkg.get("customer_email", "") if isinstance(pkg, dict) else ""
+    )
     created_str = str(r["created_at"])
     return EscalationOut(
         id=str(r["id"]),
@@ -104,6 +108,7 @@ def _row_to_escalation_out(r: dict) -> EscalationOut:
         reason=r.get("reason", ""),
         status=r.get("status", "queued"),
         priority=priority,
+        customer_email=email or "",
         queued_at=created_str,
         created_at=created_str,
         handoff_package=pkg if isinstance(pkg, dict) else {},

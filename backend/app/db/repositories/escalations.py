@@ -133,20 +133,22 @@ class EscalationRepository(BaseRepository):
         params = self._require_tenant()
         params["limit"] = limit
         if status == "active":
-            where_sql = "WHERE tenant_id = :tenant_id AND status IN ('queued', 'claimed')"
+            where_sql = "WHERE e.tenant_id = :tenant_id AND e.status IN ('queued', 'claimed')"
         elif status and status != "all":
             params["status"] = status
-            where_sql = "WHERE tenant_id = :tenant_id AND status = :status"
+            where_sql = "WHERE e.tenant_id = :tenant_id AND e.status = :status"
         else:
-            where_sql = "WHERE tenant_id = :tenant_id"
+            where_sql = "WHERE e.tenant_id = :tenant_id"
 
         result = await self._session.execute(
             text(f"""
-                SELECT id, customer_id, issue_id, reason, status, handoff_package,
-                       claimed_by, claimed_at, created_at
-                FROM escalations
+                SELECT e.id, e.customer_id, e.issue_id, e.reason, e.status,
+                       e.handoff_package, e.claimed_by, e.claimed_at, e.created_at,
+                       c.email AS customer_email
+                FROM escalations e
+                LEFT JOIN customers c ON c.id = e.customer_id
                 {where_sql}
-                ORDER BY created_at ASC
+                ORDER BY e.created_at ASC
                 LIMIT :limit
             """),
             params,

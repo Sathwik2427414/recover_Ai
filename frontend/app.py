@@ -582,7 +582,7 @@ if st.session_state.auth == "customer":
         render_message(
             role=m["role"],
             content=m["content"],
-            ts=m.get("created_at",""),
+            ts=fmt_dt(m.get("created_at")),
             sources=m.get("sources"),
             escalation=m.get("escalation"),
         )
@@ -623,7 +623,7 @@ elif st.session_state.auth == "staff":
             pkg = esc.get("handoff_package") or {}
             esc_id = str(esc.get("id"))
             summary = pkg.get("issue_summary") or esc.get("reason") or "Support case"
-            email = pkg.get("customer_email") or "Unknown customer"
+            email = esc.get("customer_email") or pkg.get("customer_email") or "Unknown customer"
             priority = str(esc.get("priority", "normal")).title()
             cstatus = str(esc.get("status", "")).title()
             conv_id = pkg.get("conversation_id")
@@ -656,9 +656,10 @@ elif st.session_state.auth == "staff":
                 if nxt:
                     st.info(f"**Recommended next step:** {nxt}")
 
-                if not conv_id:
-                    st.caption("No linked conversation for this case.")
-                elif esc.get("status") == "queued":
+                status_now = esc.get("status")
+                if status_now == "resolved":
+                    st.success("✅ This case is resolved.")
+                elif status_now == "queued":
                     if st.button("✅ Claim this case", key=f"claim_{esc_id}", type="primary"):
                         try:
                             claim_escalation(esc_id)
@@ -666,15 +667,14 @@ elif st.session_state.auth == "staff":
                             st.rerun()
                         except Exception as exc:
                             st.error(str(exc))
-                elif esc.get("status") == "claimed":
-                    reply = st.text_area(
-                        "Reply to customer",
-                        key=f"reply_{esc_id}",
-                        height=80,
-                        placeholder="Type your reply…",
-                    )
-                    rc1, rc2 = st.columns(2)
-                    with rc1:
+                elif status_now == "claimed":
+                    if conv_id:
+                        reply = st.text_area(
+                            "Reply to customer",
+                            key=f"reply_{esc_id}",
+                            height=80,
+                            placeholder="Type your reply…",
+                        )
                         if st.button(
                             "📨 Send reply",
                             key=f"send_{esc_id}",
@@ -687,16 +687,18 @@ elif st.session_state.auth == "staff":
                                 st.rerun()
                             except Exception as exc:
                                 st.error(str(exc))
-                    with rc2:
-                        if st.button("🏁 Resolve case", key=f"resolve_{esc_id}"):
-                            try:
-                                resolve_escalation(esc_id)
-                                st.success("Case resolved and closed.")
-                                st.rerun()
-                            except Exception as exc:
-                                st.error(str(exc))
-                elif esc.get("status") == "resolved":
-                    st.success("✅ This case is resolved.")
+                    else:
+                        st.caption(
+                            "This case isn't linked to a live chat, so there's no one "
+                            "to reply to — you can still resolve it."
+                        )
+                    if st.button("🏁 Resolve case", key=f"resolve_{esc_id}"):
+                        try:
+                            resolve_escalation(esc_id)
+                            st.success("Case resolved and closed.")
+                            st.rerun()
+                        except Exception as exc:
+                            st.error(str(exc))
 
     with tab_kb:
         st.write("Knowledge base documents.")
