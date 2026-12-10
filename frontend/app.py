@@ -431,7 +431,7 @@ with st.sidebar:
 
         elif st.session_state.auth == "staff":
             st.markdown("#### Escalation Queue")
-            esc_status = st.selectbox("Status", ["queued", "claimed", "all", "resolved"], key="esc_status")
+            esc_status = st.selectbox("Status", ["queued", "claimed", "all", "resolved"], key="sidebar_esc_status")
             if st.button("Refresh", key="refresh_esc"):
                 st.rerun()
 
